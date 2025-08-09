@@ -7,4 +7,6 @@ requires-python = ">=3.9.23"
 dependencies = [
     "autogoal>=1.0.3",
     "datasets>=4.0.0",
+    "openai>=1.99.5",
+    "pyyaml>=6.0.2",
 ]
