@@ -174,6 +174,7 @@ dependencies = [
     { name = "datasets" },
     { name = "openai" },
     { name = "pyyaml" },
+    { name = "setuptools" },
 ]
 
 [package.metadata]
@@ -182,6 +183,7 @@ requires-dist = [
     { name = "datasets", specifier = ">=4.0.0" },
     { name = "openai", specifier = ">=1.99.5" },
     { name = "pyyaml", specifier = ">=6.0.2" },
+    { name = "setuptools", specifier = ">=80.9.0" },
 ]
 
 [[package]]
@@ -1592,6 +1594,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b0/92/5529cb45aec68a4a476c05e25649bad2e7420a48f4974e67333c0f18a2e8/scipy-1.6.0-cp39-cp39-manylinux2014_aarch64.whl", hash = "sha256:aef3a2dbc436bbe8f6e0b635f0b5fe5ed024b522eee4637dbbe0b974129ca734", size = 26052191, upload-time = "2020-12-31T14:40:35.091Z" },
     { url = "https://files.pythonhosted.org/packages/36/53/2d2597681d0fc3be751fe3bd654c382a45e95461b50015fb802bc1facf07/scipy-1.6.0-cp39-cp39-win32.whl", hash = "sha256:cdbc47628184a0ebeb5c08f1892614e1bd4a51f6e0d609c6eed253823a960f5b", size = 29530148, upload-time = "2020-12-31T14:41:17.295Z" },
     { url = "https://files.pythonhosted.org/packages/84/46/3e00383d9588f941b83ccd43ef42bdf2ae1c8568dc0ac999480c035da532/scipy-1.6.0-cp39-cp39-win_amd64.whl", hash = "sha256:313785c4dab65060f9648112d025f6d2fec69a8a889c714328882d678a95f053", size = 32689067, upload-time = "2020-12-31T14:42:04.35Z" },
+]
+
+[[package]]
+name = "setuptools"
+version = "80.9.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/18/5d/3bf57dcd21979b887f014ea83c24ae194cfcd12b9e0fda66b957c69d1fca/setuptools-80.9.0.tar.gz", hash = "sha256:f36b47402ecde768dbfafc46e8e4207b4360c654f1f3bb84475f0a28628fb19c", size = 1319958, upload-time = "2025-05-27T00:56:51.443Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl", hash = "sha256:062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922", size = 1201486, upload-time = "2025-05-27T00:56:49.664Z" },
 ]
 
 [[package]]

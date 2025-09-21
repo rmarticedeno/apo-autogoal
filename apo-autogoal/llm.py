@@ -1,10 +1,15 @@
 from openai import OpenAI
 import logging
 import yaml
+import re
 
 class LLM:
 
-    def __init__(self, instance: int):
+    def __init__(self, instance: int, temperature: float = 1):
+        if temperature >=2 or temperature <= 0:
+            self.temperature = None
+        self.temperature = temperature
+
         with open("llmproviders.yml") as f:
             cfg = yaml.load(f, Loader=yaml.FullLoader)
 
@@ -40,8 +45,9 @@ class LLM:
         self.model = model
         self.max_tokens = max_tokens
         self.used_tokens = 0
+        
 
-        self.logger = logging.getLogger(__name__)
+        self.logger = logging.getLogger('providers')
 
         self.client = OpenAI(
             api_key=auth_token,
@@ -64,6 +70,7 @@ class LLM:
                 model=self.model,
                 messages=messages,
                 stream=False,
+                temperature=self.temperature,
             )
         
         self.used_tokens += response.usage.total_tokens
