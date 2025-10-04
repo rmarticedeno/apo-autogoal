@@ -1,5 +1,5 @@
 import random
-from automatic_prompt_engineer import generate, evaluate, config, template, data, llm
+from ape import generate, evaluate, config, template, data, llm
 
 
 def get_simple_prompt_gen_template(prompt_gen_template, prompt_gen_mode):
@@ -81,25 +81,6 @@ def simple_eval(dataset,
     res = evaluate.evalute_prompts(
         prompts, eval_template, dataset, demos_template, dataset, conf['evaluation']['method'], conf['evaluation'])
     return res
-
-
-def simple_estimate_cost(dataset,
-                         eval_template='Instruction: [PROMPT]\nInput: [INPUT]\nOutput: [OUTPUT]',
-                         prompt_gen_template=None,
-                         demos_template='Input: [INPUT]\nOutput: [OUTPUT]',
-                         eval_model='text-davinci-002',
-                         prompt_gen_model='text-davinci-002',
-                         prompt_gen_mode='forward',
-                         num_prompts=50,
-                         eval_rounds=20,
-                         prompt_gen_batch_size=200,
-                         eval_batch_size=500):
-    prompt_gen_template = get_simple_prompt_gen_template(
-        prompt_gen_template, prompt_gen_mode)
-    conf = config.simple_config(
-        eval_model, prompt_gen_model, prompt_gen_mode, num_prompts, eval_rounds, prompt_gen_batch_size, eval_batch_size)
-
-    return estimate_cost(eval_template, demos_template, dataset, dataset, conf, prompt_gen_template=prompt_gen_template)
 
 
 def find_prompts(eval_template,
@@ -190,65 +171,6 @@ def evaluate_prompts(prompts, eval_template, eval_data, demos_template, few_shot
     return res
 
 
-def estimate_cost(eval_template,
-                  demos_template,
-                  prompt_gen_data,
-                  eval_data,
-                  conf,
-                  base_conf='configs/default.yaml',
-                  few_shot_data=None,
-                  prompt_gen_template=None,
-                  eval_query=None):
-    conf = config.update_config(conf, base_conf)
-
-    max_prompt_len = conf['generation']['model']['gpt_config']['max_tokens']
-    num_prompts = conf['generation']['num_prompts_per_subsample'] * \
-                  conf['generation']['num_subsamples']
-    eval_method = conf['evaluation']['method']
-
-    if eval_method == 'bandits':
-        num_prompts_per_round = conf['evaluation']['num_prompts_per_round']
-        if num_prompts_per_round < 1:
-            num_prompts_per_round = int(
-                num_prompts * num_prompts_per_round)
-        num_evals = conf['evaluation']['rounds'] * \
-                    num_prompts_per_round * \
-                    conf['evaluation']['base_eval_config']['num_samples']
-    else:
-        num_evals = conf['evaluation']['num_samples'] * num_prompts
-
-    # Compute cost of prompt generation
-    queries = get_generation_query(
-        eval_template, demos_template, conf, prompt_gen_data, prompt_gen_template, num_query=50)
-
-    query_cost = 0
-    for query in queries:
-        query_cost += llm.gpt_get_estimated_cost(
-            conf['generation']['model'], query, max_prompt_len)
-
-    total_query_cost = query_cost / len(queries) * num_prompts
-
-    # Compute cost of evaluation
-    if few_shot_data is None:
-        few_shot_data = prompt_gen_data
-
-    queries = get_evaluation_query(
-        eval_template, demos_template, conf, eval_data, few_shot_data, eval_query, num_query=50)
-
-    if conf['evaluation']['method'] == 'bandits':
-        model_name = conf['evaluation']['base_eval_config']['model']
-    else:
-        model_name = conf['evaluation']['model']
-
-    query_cost = 0
-    for query in queries:
-        query_cost += llm.gpt_get_estimated_cost(model_name, query, 0)
-
-    total_eval_cost = query_cost / len(queries) * num_evals
-
-    return total_query_cost + total_eval_cost
-
-
 def get_generation_query(eval_template,
                          demos_template,
                          conf,
@@ -294,7 +216,7 @@ def get_evaluation_query(eval_template,
 
     if eval_query is None:
         if eval_base_method == 'likelihood':
-            from automatic_prompt_engineer.evaluation import likelihood
+            from ape.evaluation import likelihood
             eval_query = likelihood.get_query
         else:
             raise ValueError(

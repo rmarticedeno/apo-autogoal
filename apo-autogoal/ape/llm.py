@@ -7,13 +7,6 @@ from abc import ABC, abstractmethod
 
 import openai
 
-gpt_costs_per_thousand = {
-    'davinci': 0.0200,
-    'curie': 0.0020,
-    'babbage': 0.0005,
-    'ada': 0.0004
-}
-
 
 def model_from_config(config, disable_tqdm=True):
     """Returns a model based on the config."""
@@ -59,18 +52,6 @@ class GPT_Forward(LLM):
         self.config = config
         self.needs_confirmation = needs_confirmation
         self.disable_tqdm = disable_tqdm
-
-    def confirm_cost(self, texts, n, max_tokens):
-        total_estimated_cost = 0
-        for text in texts:
-            total_estimated_cost += gpt_get_estimated_cost(
-                self.config, text, max_tokens) * n
-        print(f"Estimated cost: ${total_estimated_cost:.2f}")
-        # Ask the user to confirm in the command line
-        if os.getenv("LLM_SKIP_CONFIRM") is None:
-            confirm = input("Continue? (y/n) ")
-            if confirm != 'y':
-                raise Exception("Aborted.")
 
     def auto_reduce_n(self, fn, prompt, n):
         """Reduces n by half until the function succeeds."""
@@ -264,18 +245,6 @@ class GPT_Insert(LLM):
         self.needs_confirmation = needs_confirmation
         self.disable_tqdm = disable_tqdm
 
-    def confirm_cost(self, texts, n, max_tokens):
-        total_estimated_cost = 0
-        for text in texts:
-            total_estimated_cost += gpt_get_estimated_cost(
-                self.config, text, max_tokens) * n
-        print(f"Estimated cost: ${total_estimated_cost:.2f}")
-        # Ask the user to confirm in the command line
-        if os.getenv("LLM_SKIP_CONFIRM") is None:
-            confirm = input("Continue? (y/n) ")
-            if confirm != 'y':
-                raise Exception("Aborted.")
-
     def auto_reduce_n(self, fn, prompt, n):
         """Reduces n by half until the function succeeds."""
         try:
@@ -326,29 +295,6 @@ class GPT_Insert(LLM):
         # Remove suffix from the generated text
         texts = [response['choices'][i]['text'].replace(suffix, '') for i in range(len(response['choices']))]
         return texts
-
-
-def gpt_get_estimated_cost(config, prompt, max_tokens):
-    """Uses the current API costs/1000 tokens to estimate the cost of generating text from the model."""
-    # Get rid of [APE] token
-    prompt = prompt.replace('[APE]', '')
-    # Get the number of tokens in the prompt
-    n_prompt_tokens = len(prompt) // 4
-    # Get the number of tokens in the generated text
-    total_tokens = n_prompt_tokens + max_tokens
-    engine = config['gpt_config']['model'].split('-')[1]
-    costs_per_thousand = gpt_costs_per_thousand
-    if engine not in costs_per_thousand:
-        # Try as if it is a fine-tuned model
-        engine = config['gpt_config']['model'].split(':')[0]
-        costs_per_thousand = {
-            'davinci': 0.1200,
-            'curie': 0.0120,
-            'babbage': 0.0024,
-            'ada': 0.0016
-        }
-    price = costs_per_thousand[engine] * total_tokens / 1000
-    return price
 
 
 class BatchSizeException(Exception):
