@@ -7,6 +7,7 @@ from autogoal.ml import AutoML
 from autogoal.kb import Sentence, Seq, Discrete
 from autogoal.search import RichLogger
 from llm import LLM
+from ape import simple_ape
 import re
 
 chat = LLM(0)
