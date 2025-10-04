@@ -128,9 +128,11 @@ class GPT_Forward(LLM):
 
     def __generate_text(self, prompt, n):
         """Generates text from the model."""
+        print('prompt', len(prompt))
         if not isinstance(prompt, list):
             text = [prompt]
         config = self.config['gpt_config'].copy()
+        
         config['n'] = n
         # If there are any [APE] tokens in the prompts, remove them
         for i in range(len(prompt)):
@@ -138,8 +140,10 @@ class GPT_Forward(LLM):
         response = None
         while response is None:
             try:
-                response = openai.Completion.create(
-                    **config, prompt=prompt)
+                print(config)
+                client = openai.OpenAI(api_key="", base_url="http://127.0.0.1:1234/v1")
+                response = client.chat.completions.create(
+                    **config, messages= [{"role": "user", "content": f"{prompt}"}])
             except Exception as e:
                 if 'is greater than the maximum' in str(e):
                     raise BatchSizeException()
@@ -147,7 +151,9 @@ class GPT_Forward(LLM):
                 print('Retrying...')
                 time.sleep(5)
 
-        return [response['choices'][i]['text'] for i in range(len(response['choices']))]
+        print(len(response.choices))
+        
+        return [response.choices[i].message.content for i in range(len(response.choices))]
 
     def __complete(self, prompt, n):
         """Generates text from the model and returns the log prob data."""
@@ -161,8 +167,9 @@ class GPT_Forward(LLM):
         response = None
         while response is None:
             try:
-                response = openai.Completion.create(
-                    **config, prompt=prompt)
+                client = openai.OpenAI(api_key="", base_url="http://127.0.0.1:1234/v1")
+                response = client.chat.completions.create(
+                    **config, messages= [{"role": "user", "content": f"{prompt}"}])
             except Exception as e:
                 print(e)
                 print('Retrying...')
@@ -190,8 +197,9 @@ class GPT_Forward(LLM):
         response = None
         while response is None:
             try:
-                response = openai.Completion.create(
-                    **config, prompt=text)
+                client = openai.OpenAI(api_key="", base_url="http://127.0.0.1:1234/v1")
+                response = client.chat.completions.create(
+                    **config, messages= [{"role": "user", "content": f"{prompt}"}])
             except Exception as e:
                 print(e)
                 print('Retrying...')
@@ -285,8 +293,9 @@ class GPT_Insert(LLM):
         response = None
         while response is None:
             try:
-                response = openai.Completion.create(
-                    **config, prompt=prefix, suffix=suffix)
+                client = openai.OpenAI(api_key="", base_url="http://127.0.0.1:1234/v1")
+                response = client.chat.completions.create(
+                    **config, messages= [{"role": "user", "content": f"{prefix}"}], suffix=suffix)
             except Exception as e:
                 print(e)
                 print('Retrying...')
